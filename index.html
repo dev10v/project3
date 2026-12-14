@@ -51,6 +51,7 @@
         <button class="seg-btn active" id="seg-schedule" role="tab" aria-selected="true" data-tab="schedule">Розклад</button>
         <button class="seg-btn" id="seg-forum" role="tab" aria-selected="false" data-tab="forum">Форум класу</button>
         <button class="seg-btn" id="seg-profile" role="tab" aria-selected="false" data-tab="profile">Профіль</button>
+        <button class="seg-btn" id="seg-diary" role="tab" aria-selected="false" data-tab="diary">Щоденник</button>
         <button class="seg-btn" id="seg-admin" role="tab" aria-selected="false" data-tab="admin" hidden>Адмінка</button>
     </nav>
 
@@ -102,6 +103,11 @@
     <!-- ВКЛАДКА «ПРОФІЛЬ» -->
     <section id="tab-profile" hidden>
         <div class="profile-root" id="profileRoot"></div>
+    </section>
+
+    <!-- ВКЛАДКА «ЩОДЕННИК» (NZ.UA) -->
+    <section id="tab-diary" hidden>
+        <div class="diary-root" id="diaryRoot"></div>
     </section>
 
     <!-- ВКЛАДКА «АДМІНКА» -->
@@ -223,6 +229,8 @@
 <script src="./supabase-config.js" defer></script>
 <script src="./forum.js" defer></script>
 <script src="./admin.js" defer></script>
+<script src="./nz-config.js" defer></script>
+<script src="./diary.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

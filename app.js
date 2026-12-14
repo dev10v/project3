@@ -480,6 +480,7 @@ function switchTab(name) {
     if (name === 'admin' && window.BentoAdmin) window.BentoAdmin.onShow();
     if (name === 'forum' && window.BentoForum) window.BentoForum.onShow();
     if (name === 'profile' && window.BentoForum) window.BentoForum.onProfileShow();
+    if (name === 'diary' && window.BentoDiary) window.BentoDiary.onShow();
 }
 
 function updateSegIndicator() {
