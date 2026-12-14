@@ -235,11 +235,11 @@ returns void
 language sql
 security definer
 set search_path = public
-as $
+as $$
     update public.posts
     set report_count = report_count + 1
     where id = post;
-$;
+$$;
 
 revoke execute on function public.report_post(uuid) from public, anon;
 grant execute on function public.report_post(uuid) to authenticated;
@@ -251,11 +251,11 @@ returns void
 language sql
 security definer
 set search_path = public
-as $
+as $$
     update public.profiles
     set karma = greatest(0, karma + delta)
     where id = author;
-$;
+$$;
 
 revoke execute on function public.adjust_karma(uuid, integer) from public, anon;
 grant execute on function public.adjust_karma(uuid, integer) to authenticated;
