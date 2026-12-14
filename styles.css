@@ -681,7 +681,8 @@ header {
         position: static;
         border-radius: var(--radius-card);
     }
-    .info-block { width: 100%; justify-content: space-between; }
+    .info-block { width: 100%; justify-content: space-between; flex-wrap: wrap; row-gap: 8px; }
+    .clock { width: 100%; text-align: left; padding-left: 2px; }
     .controls { width: 100%; }
     .mode-btn { flex: 1; white-space: nowrap; padding: 12px 15px; }
     .schedule-grid { grid-template-columns: 1fr; }
