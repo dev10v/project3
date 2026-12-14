@@ -477,10 +477,41 @@ function switchTab(name) {
         updatePillIndicator();
         updateIsland(true);
     }
-    if (name === 'admin' && window.BentoAdmin) window.BentoAdmin.onShow();
-    if (name === 'forum' && window.BentoForum) window.BentoForum.onShow();
-    if (name === 'profile' && window.BentoForum) window.BentoForum.onProfileShow();
-    if (name === 'diary' && window.BentoDiary) window.BentoDiary.onShow();
+    if (name === 'admin') runModuleHook(window.BentoAdmin && window.BentoAdmin.onShow, 'adminPanel', 'Адмінка');
+    if (name === 'forum') runModuleHook(window.BentoForum && window.BentoForum.onShow, 'forumRoot', 'Форум класу');
+    if (name === 'profile') runModuleHook(window.BentoForum && window.BentoForum.onProfileShow, 'profileRoot', 'Профіль');
+    if (name === 'diary') runModuleHook(window.BentoDiary && window.BentoDiary.onShow, 'diaryRoot', 'Щоденник');
+}
+
+// Регрессия PR #3: хук вида `if (window.BentoDiary) ... onShow()` молча
+// пропускался, когда модуль не загрузился (404, гонка кэша Pages, падение
+// IIFE) — вкладка оставалась пустой («чёрный экран» на тёмной теме).
+// Единая обёртка даёт любой незагрузившейся/упавшей вкладке видимый
+// fallback с действием-выходом вместо пустой секции.
+function runModuleHook(hook, rootId, title) {
+    if (typeof hook === 'function') {
+        try {
+            hook();
+        } catch (err) {
+            console.error('Tab module hook failed for #' + rootId + ':', err);
+            renderTabFallback(rootId, title);
+        }
+    } else {
+        renderTabFallback(rootId, title);
+    }
+}
+
+function renderTabFallback(rootId, title) {
+    const rootEl = document.getElementById(rootId);
+    if (!rootEl) return;
+    rootEl.innerHTML = `
+        <div class="admin-block diary-fallback">
+            <h2>${title} тимчасово недоступний</h2>
+            <p class="admin-muted">Не вдалося завантажити модуль вкладки.
+                Спробуйте оновити сторінку — якщо проблема залишається,
+                повідомте класного керівника.</p>
+            <button class="btn-solid" onclick="location.reload()">Оновити сторінку</button>
+        </div>`;
 }
 
 function updateSegIndicator() {

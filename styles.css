@@ -1456,6 +1456,12 @@ header::before {
 
 /* --- Щоденник (NZ.UA) --- */
 
+/* Регрессия PR #3: видимость вкладки не была гарантирована — показанная
+   секция держалась только на отсутствии hidden. Авторские правила имеют
+   приоритет над UA-стилями, поэтому display: none для [hidden] задаём явно. */
+#tab-diary { display: block; opacity: 1; }
+#tab-diary[hidden] { display: none; }
+
 .diary-root { max-width: 760px; margin: 0 auto; }
 .diary-header { margin-bottom: 18px; }
 .diary-title { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 6px; }
