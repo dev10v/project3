@@ -1,7 +1,7 @@
-// Розклад 10-В — логика приложения.
-// Перенос из исходного inline-скрипта 1:1 (перенос, не рефакторинг).
-// Единственные добавления: тема (localStorage 'theme' + переключатель в шапке)
-// и позиционирование индикатора pill-переключателя режимов.
+// Розклад 10-В — логика приложения (OD-2).
+// База: перенос из исходного inline-скрипта 1:1 (OD-1) + Bento-слой OD-2:
+// Dynamic Island, объявления, метки типов предметов, поиск и фильтр дней.
+// Правило 60 FPS: новые анимации — только transform/opacity.
 
 const times = [
     "08:15 – 09:00", "09:10 – 09:55", "10:15 – 11:00", "11:10 – 11:55",
@@ -13,21 +13,10 @@ let currentMode = 'online';
 let forceMode = 'auto';
 let startDate = '2026-09-01';
 
-// Токен НЕ хранится в коде: он берётся из URL и отправляется на сервер,
-// а сервер сам проверяет его. Здесь только константа для показа кнопки.
-const ADMIN_URL_TOKEN = 'SECRET_ADMIN_TOKEN_10V';
-let ADMIN_TOKEN = null;
-
 // --- ИНИЦИАЛИЗАЦИЯ И ЗАГРУЗКА ДАННЫХ ---
+// OD-2: доступ к админке — роль в Supabase или резервный gh_admin_token
+// (см. updateAdminTabVisibility); старый URL-гейт удалён полностью.
 async function init() {
-    // Проверка на админа (только чтобы показать кнопку)
-    const urlParams = new URLSearchParams(window.location.search);
-    const tokenFromUrl = urlParams.get('admin');
-    if (tokenFromUrl === ADMIN_URL_TOKEN) {
-        ADMIN_TOKEN = tokenFromUrl;
-        document.getElementById('adminBtn').style.display = 'inline-block';
-    }
-
     // Загрузка данных с сервера
     try {
         const response = await fetch('./data.json');
@@ -41,6 +30,15 @@ async function init() {
 
         initWeekMode();
         renderSchedule();
+        initAnnouncement();
+        initTabs();
+        initDynamicIsland();
+        initScheduleToolbar();
+
+        // Форум/админка инициализируются своими модулями (forum.js/admin.js),
+        // подключение к данным расписания — через window.BentoApp ниже.
+        window.dispatchEvent(new CustomEvent('bento:ready'));
+        updateAdminTabVisibility();
     } catch (e) {
         console.error("Ошибка загрузки:", e);
         alert("Не вдалося завантажити розклад. Перевірте, чи запущено сервер.");
@@ -155,6 +153,7 @@ function setMode(mode) {
     saveMode(mode);
     applyMode(mode);
     renderSchedule();
+    updateIsland(true);
 }
 
 // Режим сам переключится только с наступлением нового понедельника.
@@ -165,6 +164,7 @@ function checkWeekRollover() {
 
     initWeekMode();
     renderSchedule();
+    updateIsland(true);
 }
 setInterval(checkWeekRollover, 60 * 1000);
 document.addEventListener('visibilitychange', () => {
@@ -203,8 +203,8 @@ function applyWeekStatus(mode) {
 
 // Подсветка кнопки — какое расписание открыто сейчас.
 // Хук сознательно переведён с '.btn' на '.mode-btn': applyMode снимает .active
-// со всех кнопок этого класса подряд, поэтому у кнопок режимов должен быть
-// класс, которого нет у других кнопок (например, переключателя темы).
+// со всех кнопок этого класса подряд. Кнопки вкладок — класс .seg-btn,
+// админские — свои классы: applyMode их не задевает.
 function applyMode(mode) {
     currentMode = mode;
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -240,11 +240,10 @@ function updateClock() {
 }
 setInterval(updateClock, 1000);
 
-// --- АДМИНКА ---
+// --- АДМИНКА (легаси-модалка) ---
 const MODE_LABELS = { online: 'Онлайн', defense: 'Захист України', offline: 'Очно' };
 
 function openAdmin() {
-    if (!ADMIN_TOKEN) return;
     renderAdminEditor();
     document.getElementById('forceModeSelect').value = forceMode;
     document.getElementById('adminStatus').innerText = '';
@@ -353,33 +352,28 @@ function collectAdminData() {
     return result;
 }
 
-async function saveSchedule() {
-    if (!ADMIN_TOKEN) return;
-    const saveBtn = document.getElementById('saveBtn');
-    const status = document.getElementById('adminStatus');
+// --- СОХРАНЕНИЕ В GITHUB (Contents API) ---
+// OD-2: репозиторий — dev10v/project3; ветка подхватывается из default_branch.
+// Ядро выделено в pushToGitHub(payloadObj, ui), чтобы его переиспользовал
+// визуальный конструктор из admin.js (window.BentoApp.saveToGitHub).
+
+async function pushToGitHub(payloadObj, ui) {
+    const btn = ui && ui.btn;
+    const status = ui && ui.status;
 
     let ghToken = localStorage.getItem('gh_admin_token');
     if (!ghToken) {
         ghToken = prompt('Введіть ваш GitHub Token (github_pat_...):');
-        if (!ghToken) return;
+        if (!ghToken) return false;
         localStorage.setItem('gh_admin_token', ghToken.trim());
     }
 
-    forceMode = document.getElementById('forceModeSelect').value;
-    const newSchedule = collectAdminData();
-    const newLinks = {};
-    document.querySelectorAll('.inp-meet-link').forEach(inp => {
-        if (inp.value.trim()) newLinks[inp.dataset.subj] = inp.value.trim();
-    });
-    subjectLinks = newLinks;
-    const payloadObj = { startDate, forceMode, subjectLinks: newLinks, scheduleData: newSchedule };
-
-    saveBtn.disabled = true;
-    status.innerText = 'Збереження в GitHub...';
+    if (btn) btn.disabled = true;
+    if (status) status.innerText = 'Збереження в GitHub...';
 
     try {
         const host = 'api.' + 'github.' + 'com';
-        const repoUrl = 'https' + '://' + host + '/repos/dev10v/10v';
+        const repoUrl = 'https' + '://' + host + '/repos/dev10v/project3';
         const repoRes = await fetch(repoUrl, {
             headers: { 'Authorization': 'token ' + ghToken }
         });
@@ -414,24 +408,392 @@ async function saveSchedule() {
 
         if (!putRes.ok) throw new Error('PUT HTTP ' + putRes.status);
 
-        status.innerText = 'Збережено! Оновлення через 15 сек...';
-        scheduleData = newSchedule;
-        renderSchedule();
-        setTimeout(() => { closeAdmin(); saveBtn.disabled = false; }, 1500);
+        if (status) status.innerText = 'Збережено! Оновлення через 15 сек...';
+        return true;
     } catch (e) {
         console.error(e);
         localStorage.removeItem('gh_admin_token');
-        status.innerText = 'Помилка (' + e.message + '). Натисніть ще раз і введіть токен.';
-        saveBtn.disabled = false;
+        if (status) status.innerText = 'Помилка (' + e.message + '). Натисніть ще раз і введіть токен.';
+        if (btn) btn.disabled = false;
+        return false;
     }
+}
+
+async function saveSchedule() {
+    const saveBtn = document.getElementById('saveBtn');
+    const status = document.getElementById('adminStatus');
+
+    forceMode = document.getElementById('forceModeSelect').value;
+    const newSchedule = collectAdminData();
+    const newLinks = {};
+    document.querySelectorAll('.inp-meet-link').forEach(inp => {
+        if (inp.value.trim()) newLinks[inp.dataset.subj] = inp.value.trim();
+    });
+    subjectLinks = newLinks;
+    const payloadObj = { startDate, forceMode, subjectLinks: newLinks, scheduleData: newSchedule };
+
+    const ok = await pushToGitHub(payloadObj, { btn: saveBtn, status });
+    if (!ok) return;
+
+    scheduleData = newSchedule;
+    renderSchedule();
+    updateIsland(true);
+    setTimeout(() => { closeAdmin(); saveBtn.disabled = false; }, 1500);
+}
+
+// --- ВКЛАДКИ (Apple Segmented Control) ---
+// Таб-кнопки — .seg-btn: applyMode() снимает .active со всех .mode-btn,
+// поэтому классы не пересекаются. Секции скрываются атрибутом hidden.
+
+function initTabs() {
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    updateSegIndicator();
+    window.addEventListener('resize', updateSegIndicator);
+}
+
+function switchTab(name) {
+    document.querySelectorAll('.seg-btn').forEach(b => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    updateSegIndicator();
+
+    document.querySelectorAll('.container > section[id^="tab-"]').forEach(sec => {
+        sec.hidden = sec.id !== 'tab-' + name;
+        // Повторная анимация появления вкладки
+        if (!sec.hidden) {
+            sec.classList.remove('tab-enter');
+            void sec.offsetWidth; // reflow вне animation/transition — допустимо
+            sec.classList.add('tab-enter');
+        }
+    });
+
+    // Риск из findings: updatePillIndicator меряет offsetLeft скрытых
+    // элементов — при возврате на «Розклад» пересчитываем индикатор.
+    if (name === 'schedule') {
+        updatePillIndicator();
+        updateIsland(true);
+    }
+    if (name === 'admin' && window.BentoAdmin) window.BentoAdmin.onShow();
+    if (name === 'forum' && window.BentoForum) window.BentoForum.onShow();
+    if (name === 'profile' && window.BentoForum) window.BentoForum.onProfileShow();
+}
+
+function updateSegIndicator() {
+    const indicator = document.getElementById('segIndicator');
+    const active = document.querySelector('.seg-btn.active');
+    if (!indicator || !active || active.offsetWidth === 0) return;
+    indicator.style.width = active.offsetWidth + 'px';
+    indicator.style.transform = `translate3d(${active.offsetLeft - indicator.offsetLeft}px, 0, 0)`;
+}
+
+// Видимость вкладки «Адмінка»: роль admin в Supabase (проверяет forum.js)
+// или резервный режим — gh_admin_token в localStorage.
+function updateAdminTabVisibility() {
+    const isAdminSupabase = window.BentoForum && window.BentoForum.isAdmin();
+    const hasFallbackToken = !!localStorage.getItem('gh_admin_token');
+    document.getElementById('seg-admin').hidden = !(isAdminSupabase || hasFallbackToken);
+    updateSegIndicator();
+}
+window.addEventListener('bento:auth', updateAdminTabVisibility);
+
+// --- DYNAMIC ISLAND / LIVE LESSON ---
+// Состояние вычисляется из getKyivToday() + times + активного режима.
+// data.json не меняется. Тик — 1 раз в секунду, текст через textContent,
+// прогресс — transform: scaleX.
+
+const UKRAINE_DAYS = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П\'ятниця', 'Субота'];
+const DAY_KEYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П\'ятниця'];
+
+function parseTimeRange(str) {
+    // Формат "HH:MM – HH:MM" (en-dash) или "HH:MM - HH:MM"
+    const m = /^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/.exec((str || '').trim());
+    if (!m) return null;
+    return {
+        start: Number(m[1]) * 60 + Number(m[2]),
+        end: Number(m[3]) * 60 + Number(m[4])
+    };
+}
+
+function getKyivMinutes() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    const get = (t) => Number(parts.find(p => p.type === t).value);
+    const h = get('hour'), m = get('minute'), s = get('second');
+    return { h, m, s, minutes: h * 60 + m, seconds: h * 3600 + m * 60 + s };
+}
+
+// Правило «первые три слота — онлайн» переиспользуется из openModal (findings §2.3).
+function isLessonOnline(lesson, index) {
+    if (currentMode === 'online') return true;
+    const isFirstThreeSlots = /^(08:15|09:10|10:15)/.test((lesson.time || '').trim());
+    return isFirstThreeSlots || /онлайн/i.test(lesson?.room || '');
+}
+
+function getTodayLessons() {
+    const dayKey = DAY_KEYS[(getKyivToday().getDay() + 6) % 7];
+    if (!scheduleData[dayKey]) return { dayKey, lessons: [] };
+    const modes = scheduleData[dayKey];
+    const lessons = Array.isArray(modes) ? modes : (modes[currentMode] || []);
+    return { dayKey, lessons };
+}
+
+function formatCountdown(totalSeconds) {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    const mm = String(m).padStart(2, '0');
+    const ss = String(s).padStart(2, '0');
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+// Чистая функция: состояние Dynamic Island для текущего момента.
+function computeIslandState() {
+    const now = getKyivMinutes();
+    const { lessons } = getTodayLessons();
+
+    if (getKyivToday().getDay() === 0 || getKyivToday().getDay() === 6) {
+        return { kind: 'weekend' };
+    }
+
+    let next = null;
+    for (let i = 0; i < lessons.length; i++) {
+        const lesson = lessons[i];
+        if (!lesson) continue;
+        const range = parseTimeRange(lesson.time || times[i]);
+        if (!range) continue;
+        if (now.minutes >= range.start && now.minutes < range.end) {
+            return {
+                kind: 'lesson', index: i, lesson, range,
+                progress: (now.minutes + now.s / 60 - range.start) / (range.end - range.start),
+                untilBell: range.end * 60 - now.seconds
+            };
+        }
+        if (now.minutes < range.start && !next) {
+            next = { index: i, lesson, range };
+        }
+    }
+
+    if (next) {
+        return {
+            kind: 'break', index: next.index, lesson: next.lesson,
+            untilStart: next.range.start * 60 - now.seconds
+        };
+    }
+    return { kind: 'done' };
+}
+
+let islandExpanded = false;
+
+function initDynamicIsland() {
+    const island = document.getElementById('dynamicIsland');
+    const toggle = () => {
+        islandExpanded = !islandExpanded;
+        island.classList.toggle('expanded', islandExpanded);
+        island.setAttribute('aria-expanded', islandExpanded ? 'true' : 'false');
+        updateIsland(true);
+    };
+    island.addEventListener('click', (e) => {
+        if (e.target.closest('#islandMeetBtn')) return; // клик по Meet не раскрывает
+        toggle();
+    });
+    island.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+    updateIsland(true);
+}
+
+function updateIsland(force) {
+    const el = document.getElementById('islandStatus');
+    const timer = document.getElementById('islandTimer');
+    const progress = document.getElementById('islandProgress');
+    const meet = document.getElementById('islandMeetBtn');
+    const details = document.getElementById('islandDetails');
+    if (!el || !timer || !progress) return;
+
+    const state = computeIslandState();
+    let meetUrl = '';
+
+    if (state.kind === 'lesson') {
+        const lesson = state.lesson;
+        el.textContent = `Урок ${state.index + 1} · ${lesson.subject}`;
+        timer.textContent = `до дзвінка ${formatCountdown(state.untilBell)}`;
+        // Прогресс — только transform: scaleX (правило 60 FPS)
+        progress.style.transform = `scaleX(${Math.min(1, Math.max(0, state.progress))})`;
+        progress.style.opacity = '1';
+        meetUrl = lesson.subject ? (subjectLinks[lesson.subject.trim()] || '') : '';
+        if (meetUrl && isLessonOnline(lesson, state.index)) {
+            meet.href = meetUrl.includes('?') ? meetUrl : meetUrl + '?authuser=1';
+            meet.hidden = false;
+        } else {
+            meet.hidden = true;
+        }
+        details.innerHTML = `
+            <div class="island-detail-row"><span>⏰</span><span>${escapeHtml(lesson.time || times[state.index] || '')}</span></div>
+            <div class="island-detail-row"><span>👤</span><span>${escapeHtml(lesson.teacherFull || lesson.teacherShort || '')}</span></div>
+            <div class="island-detail-row"><span>📍</span><span>${escapeHtml(lesson.room || '')}</span></div>
+        `;
+        details.hidden = !islandExpanded;
+    } else {
+        progress.style.opacity = '0';
+        meet.hidden = true;
+        if (state.kind === 'break') {
+            el.textContent = `Перерва · далі ${state.lesson.subject}`;
+            timer.textContent = `через ${formatCountdown(state.untilStart)}`;
+        } else if (state.kind === 'weekend') {
+            el.textContent = 'Вихідний 🎉';
+            timer.textContent = 'Уроків немає';
+        } else {
+            el.textContent = 'Уроки закінчилися';
+            timer.textContent = 'До зустрічі завтра!';
+        }
+        details.hidden = true;
+    }
+}
+
+// Тик Dynamic Island синхронизирован с часами: 1 раз в секунду.
+setInterval(() => updateIsland(false), 1000);
+
+// --- ВАЖЛИВЕ ОГОЛОШЕННЯ ---
+// Источник — announcements из Supabase (forum.js ставит активное объявление),
+// фоллбек — localStorage['bento_announcement'] (JSON {body, level}).
+
+const ANN_STORAGE_KEY = 'bento_announcement';
+const ANN_LEVELS = { info: 'info', warning: 'warning', alert: 'alert' };
+
+function getFallbackAnnouncement() {
+    try {
+        const raw = localStorage.getItem(ANN_STORAGE_KEY);
+        if (!raw) return null;
+        const ann = JSON.parse(raw);
+        return ann && ann.body ? { body: ann.body, level: ANN_LEVELS[ann.level] || 'info' } : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function initAnnouncement() {
+    const bar = document.getElementById('announcementBar');
+    document.getElementById('announcementClose').addEventListener('click', () => {
+        bar.hidden = true;
+    });
+}
+
+// Рендерит объявление; ann === null — скрыть плашку.
+// Вызывается из forum.js (Supabase) и admin.js (fallback).
+function renderAnnouncement(ann) {
+    const bar = document.getElementById('announcementBar');
+    const text = document.getElementById('announcementText');
+    if (!ann || !ann.body) {
+        bar.hidden = true;
+        text.textContent = '';
+        return;
+    }
+    bar.className = 'announcement announcement-' + (ANN_LEVELS[ann.level] || 'info');
+    text.textContent = ann.body; // textContent — безопасный рендер
+    bar.hidden = false;
+}
+
+function initAnnouncementFallback() {
+    renderAnnouncement(getFallbackAnnouncement());
+}
+
+// --- УМНАЯ СЕТКА: метки типов, поиск, фильтр дней ---
+
+// Статическая карта типов предметов по ключевым словам.
+// data.json типами не расширяется — классификация живёт здесь.
+const SUBJECT_TYPES = [
+    { type: 'stem', label: 'Точні науки', color: 'var(--bento-stem)', rx: /математик|алгебр|геометр|фізик|хімі|біолог|інформатик|географ|природ|труд|технолог/i },
+    { type: 'humanities', label: 'Мови та гуманітарні', color: 'var(--bento-hum)', rx: /україн|англій|німец|франц|польс|літератур|історі|громадянсь|прав|зарубіж|мов/i },
+    { type: 'sport', label: 'Спорт', color: 'var(--bento-sport)', rx: /фізич|физич|спорт|здоров/i },
+    { type: 'art', label: 'Мистецтво', color: 'var(--bento-art)', rx: /мистецтв|музик|образот|малюван|мистец/i }
+];
+
+// Чистая функция классификации: неизвестный предмет — нейтральный.
+function getSubjectType(subject) {
+    const s = String(subject || '');
+    for (const t of SUBJECT_TYPES) {
+        if (t.rx.test(s)) return t;
+    }
+    return { type: 'neutral', label: 'Інше', color: 'var(--text-muted)' };
+}
+
+// Состояние фильтров умной сетки
+let searchQuery = '';
+let activeDay = null; // null = все дни
+
+// Чистый фильтр поверх scheduleData: поиск по предмету и учителю (без
+// учёта регистра) + фильтр дня. Возвращает объект той же формы.
+function filterSchedule(data, mode, query, dayFilter) {
+    const q = query.trim().toLowerCase();
+    const result = {};
+    for (const [day, modes] of Object.entries(data)) {
+        if (dayFilter && day !== dayFilter) continue;
+        const lessons = Array.isArray(modes) ? modes : (modes[mode] || []);
+        if (!q) {
+            result[day] = modes;
+            continue;
+        }
+        const filtered = lessons.map(l => {
+            if (!l) return l;
+            const haystack = `${l.subject || ''} ${l.teacherShort || ''} ${l.teacherFull || ''}`.toLowerCase();
+            return haystack.includes(q) ? l : null;
+        });
+        // День остаётся, если есть хотя бы один «живой» (не null) слот
+        if (filtered.some(Boolean)) result[day] = filtered;
+    }
+    return result;
+}
+
+function initScheduleToolbar() {
+    document.getElementById('scheduleSearch').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderSchedule();
+    });
+
+    const chips = document.getElementById('dayChips');
+    chips.innerHTML = '';
+    const allChip = document.createElement('button');
+    allChip.className = 'day-chip active';
+    allChip.textContent = 'Всі';
+    allChip.addEventListener('click', () => { activeDay = null; syncDayChips(); renderSchedule(); });
+    chips.appendChild(allChip);
+    for (const day of Object.keys(scheduleData)) {
+        const chip = document.createElement('button');
+        chip.className = 'day-chip';
+        chip.textContent = day.slice(0, 3); // Пон, Вів, Сер…
+        chip.dataset.day = day;
+        chip.title = day;
+        chip.addEventListener('click', () => {
+            activeDay = (activeDay === day) ? null : day;
+            syncDayChips();
+            renderSchedule();
+        });
+        chips.appendChild(chip);
+    }
+    syncDayChips();
+}
+
+function syncDayChips() {
+    document.querySelectorAll('.day-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.textContent === 'Всі' ? activeDay === null : chip.dataset.day === activeDay);
+    });
 }
 
 // --- РЕНДЕР ---
 function renderSchedule() {
     const grid = document.getElementById('scheduleGrid');
+    const emptyStub = document.getElementById('scheduleEmpty');
     grid.innerHTML = '';
 
-    for (const [day, modes] of Object.entries(scheduleData)) {
+    const visible = filterSchedule(scheduleData, currentMode, searchQuery, activeDay);
+    let renderedAny = false;
+
+    for (const [day, modes] of Object.entries(visible)) {
         const dayCol = document.createElement('div');
         dayCol.className = 'day-column';
 
@@ -476,12 +838,13 @@ function renderSchedule() {
             }
 
             const lessonTime = lesson.time || times[index] || '';
+            const subjType = getSubjectType(lesson.subject);
             const card = document.createElement('div');
-            card.className = `lesson-card ${cardClass}`;
+            card.className = `lesson-card ${cardClass}`.trim();
             card.style.animationDelay = `${delay * 0.05}s`;
             card.innerHTML = `
                     <div class="lesson-time"><span>Урок ${index + 1}</span><span>${escapeHtml(lessonTime)}</span></div>
-                    <div class="lesson-subject">${escapeHtml(lesson.subject)}</div>
+                    <div class="lesson-subject"><span class="subject-dot" style="background:${subjType.color}" title="${escapeHtml(subjType.label)}"></span>${escapeHtml(lesson.subject)}${lesson.replacement ? '<span class="replacement-badge">Заміна</span>' : ''}</div>
                     <div class="lesson-info"><span>👤 ${escapeHtml(lesson.teacherShort)}</span><span>📍 ${escapeHtml(lesson.room)}</span></div>
                 `;
             card.onclick = () => openModal(lesson, lessonTime, formatStr);
@@ -490,7 +853,10 @@ function renderSchedule() {
         });
 
         grid.appendChild(dayCol);
+        renderedAny = renderedAny || lessons.some(Boolean);
     }
+
+    emptyStub.hidden = renderedAny;
 }
 
 function openModal(lesson, time, format) {
@@ -556,10 +922,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 // --- ТЕМА ---
-// Единственное добавление к исходной логике: ключ 'theme' в localStorage
-// и переключатель в шапке. Сама тема применяется до первой отрисовки —
-// бутстрап-скрипт в <head> выставляет data-theme до загрузки app.js,
-// поэтому вспышки не той темы нет.
+// Ключ 'theme' в localStorage и переключатель в шапке. Сама тема применяется
+// до первой отрисовки — бутстрап-скрипт в <head> выставляет data-theme
+// до загрузки app.js, поэтому вспышки не той темы нет.
 const THEME_STORAGE_KEY = 'theme';
 
 function applyTheme(theme) {
@@ -581,5 +946,53 @@ function toggleTheme() {
 document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
+// --- МОСТ ДЛЯ forum.js / admin.js ---
+// Модули форума и админки не трогают внутреннее состояние app.js напрямую —
+// только через этот API (readable getters + явно очерченные операции).
+window.BentoApp = {
+    getSchedule: () => scheduleData,
+    getForceMode: () => forceMode,
+    getLinks: () => subjectLinks,
+    getStartDate: () => startDate,
+    setForceMode(v) {
+        forceMode = v;
+        document.getElementById('forceModeSelect').value = v;
+        initWeekMode();
+        renderSchedule();
+        updateIsland(true);
+    },
+    // Применяет новый массив уроков одного дня/режима (конструктор admin.js)
+    updateLesson(dayKey, mode, index, lessonObj) {
+        if (!scheduleData[dayKey]) return false;
+        const bucket = scheduleData[dayKey];
+        if (Array.isArray(bucket)) bucket[index] = lessonObj;
+        else if (bucket[mode]) bucket[mode][index] = lessonObj;
+        else return false;
+        renderSchedule();
+        updateIsland(true);
+        return true;
+    },
+    // Полное сохранение payload через GitHub Contents API
+    saveToGitHub(payloadObj, ui) { return pushToGitHub(payloadObj, ui); },
+    // После успешного сохранения конструктором
+    applySavedSchedule(newData, newLinks) {
+        scheduleData = newData;
+        subjectLinks = newLinks;
+        renderSchedule();
+        updateIsland(true);
+    },
+    renderAnnouncement,
+    // Резервное объявление без Supabase
+    setFallbackAnnouncement(ann) {
+        try {
+            if (ann && ann.body) localStorage.setItem(ANN_STORAGE_KEY, JSON.stringify(ann));
+            else localStorage.removeItem(ANN_STORAGE_KEY);
+        } catch (e) { /* ignore */ }
+        renderAnnouncement(ann || getFallbackAnnouncement());
+    },
+    updateAdminTabVisibility
+};
+
 // Запуск
 init();
+initAnnouncementFallback();
