@@ -11,8 +11,8 @@ const DATA_FILE = path.join(__dirname, 'data.json');
 
 // Позволяем серверу принимать JSON данные
 app.use(express.json());
-// Раздаем статику из папки public
-app.use(express.static(path.join(__dirname, 'public')));
+// Раздаем статику из корня сайта (плоская структура, GitHub Pages-совместимая)
+app.use(express.static(__dirname));
 
 // --- API ДЛЯ ПОЛУЧЕНИЯ РАСПИСАНИЯ ---
 app.get('/api/schedule', (req, res) => {
