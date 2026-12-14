@@ -136,7 +136,7 @@ body::before {
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 24px 30px 60px;
+    padding: 12px 30px 30px;
 }
 
 /* ============================================================
@@ -152,8 +152,8 @@ header {
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
-    padding: 14px 24px;
-    margin-bottom: 28px;
+    padding: 7px 24px;
+    margin-bottom: 14px;
     background: var(--card);
     -webkit-backdrop-filter: saturate(180%) blur(var(--glass-blur));
     backdrop-filter: saturate(180%) blur(var(--glass-blur));
@@ -184,7 +184,7 @@ header::before {
 .subtitle {
     color: var(--text-muted);
     font-size: 13px;
-    margin-top: 3px;
+    margin-top: 1.5px;
     max-width: 46ch;
 }
 
@@ -193,7 +193,7 @@ header::before {
     align-items: center;
     gap: 20px;
     background: var(--card);
-    padding: 10px 20px;
+    padding: 5px 20px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--card-border);
 }
@@ -304,7 +304,7 @@ header::before {
     padding: 4px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--card-border);
-    margin-bottom: 28px;
+    margin-bottom: 14px;
     box-shadow: var(--shadow-card);
 }
 
@@ -325,7 +325,7 @@ header::before {
     background: transparent;
     color: var(--text-muted);
     border: none;
-    padding: 12px 28px;
+    padding: 6px 28px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     font-size: 15px;
@@ -358,7 +358,7 @@ header::before {
     font-size: 17px;
     font-weight: 700;
     text-align: center;
-    padding-bottom: 12px;
+    padding-bottom: 6px;
     border-bottom: 1px solid var(--card-border);
     letter-spacing: -0.2px;
 }
@@ -373,7 +373,7 @@ header::before {
     background: var(--card-solid);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
-    padding: 16px;
+    padding: 8px 16px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -443,7 +443,7 @@ header::before {
     background: var(--card);
     border: 1px dashed var(--card-border);
     border-radius: var(--radius-card);
-    padding: 14px 16px;
+    padding: 7px 16px;
     text-align: center;
     font-size: 12px;
     font-weight: 700;
@@ -454,7 +454,7 @@ header::before {
 }
 .transition-block span {
     display: block;
-    margin-top: 4px;
+    margin-top: 2px;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
 }
@@ -470,7 +470,7 @@ header::before {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 10px 20px;
     background: rgba(0, 0, 0, 0.4);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
@@ -489,7 +489,7 @@ header::before {
     border: 1px solid var(--card-border);
     border-radius: var(--radius-modal);
     box-shadow: var(--shadow-modal);
-    padding: 28px;
+    padding: 14px 28px;
     position: relative;
     transform: scale(0.96) translate3d(0, 8px, 0);
     transition: transform var(--dur-slow) var(--ease-surface),
@@ -528,7 +528,7 @@ header::before {
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.4px;
-    margin-bottom: 18px;
+    margin-bottom: 9px;
     padding-right: 40px;
 }
 
@@ -545,7 +545,7 @@ header::before {
     letter-spacing: 0.8px;
     color: var(--text-muted);
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .modal-value {
@@ -554,13 +554,13 @@ header::before {
     font-variant-numeric: tabular-nums;
 }
 
-.modal-groups { margin-top: 18px; }
+.modal-groups { margin-top: 9px; }
 .modal-group-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 14px;
-    margin-top: 8px;
+    padding: 5px 14px;
+    margin-top: 4px;
     background: var(--card);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-input);
@@ -571,11 +571,11 @@ header::before {
 
 #modalMeetBtn {
     display: none;
-    margin-top: 18px;
+    margin-top: 9px;
     background: var(--accent);
     color: #FFFFFF;
     text-align: center;
-    padding: 14px;
+    padding: 7px 14px;
     border-radius: var(--radius-input);
     font-weight: 700;
     text-decoration: none;
@@ -594,7 +594,7 @@ header::before {
     font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.3px;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
     padding-right: 40px;
 }
 
@@ -602,7 +602,7 @@ header::before {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     font-size: 14px;
     color: var(--text-muted);
     font-weight: 500;
@@ -613,27 +613,27 @@ header::before {
     color: var(--text);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-input);
-    padding: 10px 14px;
+    padding: 5px 14px;
     font-size: 14px;
     min-height: 44px;
     cursor: pointer;
 }
 
-.admin-day { margin-bottom: 24px; }
+.admin-day { margin-bottom: 12px; }
 .admin-day h3 {
     font-size: 16px;
     font-weight: 700;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
     letter-spacing: -0.2px;
 }
-.admin-mode { margin-bottom: 14px; }
+.admin-mode { margin-bottom: 7px; }
 .admin-mode h4 {
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     color: var(--text-muted);
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
 }
 
 .admin-row {
@@ -641,7 +641,7 @@ header::before {
     grid-template-columns: 90px repeat(5, 1fr);
     gap: 8px;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
 }
 
 .admin-row .lesson-num {
@@ -656,7 +656,7 @@ header::before {
     color: var(--text);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-input);
-    padding: 10px 12px;
+    padding: 5px 12px;
     font-size: 13px;
     min-height: 44px;
     min-width: 0;
@@ -668,7 +668,7 @@ header::before {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 20px;
+    margin-top: 10px;
     position: sticky;
     bottom: 0;
 }
@@ -677,7 +677,7 @@ header::before {
     background: var(--accent);
     color: #FFFFFF;
     border: none;
-    padding: 12px 28px;
+    padding: 6px 28px;
     border-radius: var(--radius-input);
     cursor: pointer;
     font-size: 15px;
@@ -727,16 +727,16 @@ header::before {
     header {
         flex-direction: column;
         align-items: flex-start;
-        padding: 16px;
+        padding: 8px 16px;
         position: static;
         border-radius: var(--radius-card);
     }
     .info-block { width: 100%; justify-content: space-between; flex-wrap: wrap; row-gap: 8px; }
     .clock { width: 100%; text-align: left; padding-left: 2px; }
     .controls { width: 100%; }
-    .mode-btn { flex: 1; white-space: nowrap; padding: 12px 15px; }
+    .mode-btn { flex: 1; white-space: nowrap; padding: 6px 15px; }
     .schedule-grid { grid-template-columns: 1fr; }
-    .modal-overlay { padding: 12px; align-items: flex-end; }
+    .modal-overlay { padding: 6px 12px; align-items: flex-end; }
     .modal-content, .admin-modal-content { max-height: 92vh; }
 }
 
@@ -769,7 +769,7 @@ header::before {
     padding: 4px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--card-border);
-    margin-bottom: 24px;
+    margin-bottom: 12px;
     box-shadow: var(--shadow-card);
     max-width: 100%;
 }
@@ -791,7 +791,7 @@ header::before {
     background: transparent;
     color: var(--text-muted);
     border: none;
-    padding: 10px 22px;
+    padding: 5px 22px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     font-size: 14px;
@@ -819,7 +819,7 @@ header::before {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    margin-bottom: 24px;
+    margin-bottom: 12px;
 }
 
 .dynamic-island {
@@ -830,7 +830,7 @@ header::before {
     color: #F5F5F7;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-modal);
-    padding: 16px 20px 14px;
+    padding: 8px 20px 7px;
     cursor: pointer;
     overflow: hidden;
     box-shadow: var(--shadow-raised);
@@ -873,7 +873,7 @@ header::before {
 }
 
 .island-progress {
-    margin-top: 10px;
+    margin-top: 5px;
     height: 4px;
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.14);
@@ -892,14 +892,14 @@ header::before {
 
 .island-meet {
     display: block;
-    margin-top: 12px;
+    margin-top: 6px;
     text-align: center;
     background: rgba(10, 132, 255, 0.9);
     color: #FFFFFF;
     text-decoration: none;
     font-weight: 700;
     font-size: 14px;
-    padding: 12px;
+    padding: 6px 12px;
     border-radius: var(--radius-input);
     transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) ease;
 }
@@ -907,13 +907,13 @@ header::before {
 .island-meet:active { transform: scale(0.97); }
 .island-meet[hidden] { display: none; }
 
-.island-details { margin-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; }
+.island-details { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 5px; }
 .island-details[hidden] { display: none; }
 .island-detail-row {
     display: flex;
     gap: 10px;
     font-size: 13px;
-    padding: 4px 0;
+    padding: 2px 0;
     color: rgba(245, 245, 247, 0.85);
 }
 
@@ -926,7 +926,7 @@ header::before {
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    padding: 14px 18px;
+    padding: 7px 18px;
     border-radius: var(--radius-card);
     color: #FFFFFF;
     box-shadow: var(--shadow-card);
@@ -967,7 +967,7 @@ header::before {
     align-items: center;
     gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
 }
 
 .schedule-search {
@@ -977,7 +977,7 @@ header::before {
     color: var(--text);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-pill);
-    padding: 11px 18px;
+    padding: 5.5px 18px;
     font-size: 14px;
     min-height: 44px;
     transition: border-color var(--dur-fast) ease, background-color 0.3s ease;
@@ -991,7 +991,7 @@ header::before {
     color: var(--text-muted);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-pill);
-    padding: 8px 16px;
+    padding: 4px 16px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -1006,7 +1006,7 @@ header::before {
     color: var(--text-muted);
     font-size: 15px;
     font-weight: 500;
-    padding: 40px 0;
+    padding: 20px 0;
 }
 
 /* Метки типов предметов и бейдж замены */
@@ -1030,7 +1030,7 @@ header::before {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    padding: 2px 8px;
+    padding: 1px 8px;
     border-radius: var(--radius-pill);
 }
 
@@ -1047,7 +1047,7 @@ header::before {
     background: var(--card-solid);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-modal);
-    padding: 22px;
+    padding: 11px 22px;
     box-shadow: var(--shadow-card);
     position: relative;
     overflow: hidden;
@@ -1064,7 +1064,7 @@ header::before {
     font-size: 17px;
     font-weight: 700;
     letter-spacing: -0.3px;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
 }
 .admin-block-body.wide { grid-column: 1 / -1; }
 
@@ -1075,7 +1075,7 @@ header::before {
     font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);
-    margin-bottom: 10px;
+    margin-bottom: 5px;
 }
 
 .admin-input {
@@ -1083,7 +1083,7 @@ header::before {
     color: var(--text);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-input);
-    padding: 10px 12px;
+    padding: 5px 12px;
     font-size: 14px;
     min-height: 44px;
     width: 100%;
@@ -1095,7 +1095,7 @@ header::before {
     background: var(--accent);
     color: #FFFFFF;
     border: none;
-    padding: 11px 22px;
+    padding: 5.5px 22px;
     border-radius: var(--radius-input);
     cursor: pointer;
     font-size: 14px;
@@ -1111,7 +1111,7 @@ header::before {
     background: transparent;
     color: var(--accent);
     border: 1px solid var(--card-border);
-    padding: 11px 22px;
+    padding: 5.5px 22px;
     border-radius: var(--radius-input);
     cursor: pointer;
     font-size: 14px;
@@ -1125,14 +1125,14 @@ header::before {
 .admin-muted { color: var(--text-muted); font-size: 14px; line-height: 1.5; }
 
 /* Блок 1 — швидке керування */
-.quick-modes { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.quick-modes { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
 .quick-mode-btn {
     flex: 1;
     background: var(--card);
     color: var(--text-muted);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-input);
-    padding: 14px;
+    padding: 7px 14px;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
@@ -1142,7 +1142,7 @@ header::before {
 .quick-mode-btn:active { transform: scale(0.97); }
 .quick-mode-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
 
-.ann-colors { display: flex; gap: 10px; margin-bottom: 14px; }
+.ann-colors { display: flex; gap: 10px; margin-bottom: 7px; }
 .ann-color {
     width: 36px;
     height: 36px;
@@ -1157,7 +1157,7 @@ header::before {
 .ann-warning { background: var(--accent-orange); }
 .ann-alert { background: var(--accent-red); }
 
-.quick-announcement .btn-solid, .quick-announcement .btn-ghost { margin-right: 10px; margin-bottom: 6px; }
+.quick-announcement .btn-solid, .quick-announcement .btn-ghost { margin-right: 10px; margin-bottom: 3px; }
 
 /* Блок 2 — конструктор */
 .builder-layout { display: flex; gap: 16px; flex-wrap: wrap; }
@@ -1197,13 +1197,13 @@ header::before {
 .builder-lesson-btn .bl-replacement { color: var(--accent-orange); font-weight: 700; font-size: 11px; text-transform: uppercase; }
 
 .builder-form {
-    margin-top: 16px;
+    margin-top: 8px;
     border-top: 1px solid var(--card-border);
-    padding-top: 14px;
+    padding-top: 7px;
 }
 .builder-form[hidden] { display: none; }
-.builder-form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-.builder-status { font-size: 13px; color: var(--text-muted); margin-top: 10px; min-height: 18px; }
+.builder-form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.builder-status { font-size: 13px; color: var(--text-muted); margin-top: 5px; min-height: 18px; }
 .builder-status.ok { color: var(--accent-green); }
 .builder-status.err { color: var(--accent-red); }
 
@@ -1228,7 +1228,7 @@ header::before {
     border: 1px solid var(--card-border);
     color: var(--text);
     border-radius: var(--radius-pill);
-    padding: 6px 12px;
+    padding: 3px 12px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -1542,9 +1542,9 @@ header::before {
 
 @media (max-width: 768px) {
     .seg-control { width: 100%; justify-content: flex-start; overflow-x: auto; }
-    .seg-btn { flex: 1; padding: 10px 12px; }
+    .seg-btn { flex: 1; padding: 5px 12px; }
     .day-chips { display: flex; }
-    .dynamic-island { padding: 14px 16px 12px; }
+    .dynamic-island { padding: 7px 16px 6px; }
     .island-status { font-size: 15px; }
     .tag-select, .post-actions { gap: 8px; }
 }
