@@ -932,6 +932,7 @@ header::before {
     box-shadow: var(--shadow-card);
     animation: tabIn var(--dur) var(--ease-surface) both;
 }
+.announcement[hidden] { display: none; }
 .announcement::before {
     content: '';
     position: absolute;
