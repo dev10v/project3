@@ -37,20 +37,136 @@
             <div class="clock" id="kyivClock">Завантаження...</div>
         </div>
         <div class="header-actions">
-            <!-- Кнопка видна только при ?admin=SECRET_ADMIN_TOKEN_10V -->
-            <button id="adminBtn" onclick="openAdmin()">⚙️ Налаштування</button>
+            <!-- Легаси-кнопка: админка теперь вкладка (см. Segmented Control).
+                 id остаётся в DOM по контракту OD-1, кнопка скрыта. -->
+            <button id="adminBtn" style="display: none;">⚙️ Налаштування</button>
             <button class="theme-toggle" id="themeToggle" aria-label="Переключити тему" title="Переключити тему">☾</button>
         </div>
     </header>
 
-    <div class="controls" role="tablist" aria-label="Режим розкладу">
-        <div class="mode-indicator" id="modeIndicator"></div>
-        <button class="mode-btn" id="btn-online" onclick="setMode('online')">Онлайн</button>
-        <button class="mode-btn" id="btn-offline" onclick="setMode('offline')">Очно</button>
-        <button class="mode-btn" id="btn-defense" style="display: none;" onclick="setMode('defense')">Захист</button>
-    </div>
+    <!-- Навигация по вкладкам: отдельный класс .seg-btn — applyMode() снимает
+         .active со всех .mode-btn, поэтому табы не могут им пользоваться. -->
+    <nav class="seg-control" role="tablist" aria-label="Розділи сайту">
+        <div class="seg-indicator" id="segIndicator"></div>
+        <button class="seg-btn active" id="seg-schedule" role="tab" aria-selected="true" data-tab="schedule">Розклад</button>
+        <button class="seg-btn" id="seg-forum" role="tab" aria-selected="false" data-tab="forum">Форум класу</button>
+        <button class="seg-btn" id="seg-profile" role="tab" aria-selected="false" data-tab="profile">Профіль</button>
+        <button class="seg-btn" id="seg-admin" role="tab" aria-selected="false" data-tab="admin" hidden>Адмінка</button>
+    </nav>
 
-    <div class="schedule-grid" id="scheduleGrid"></div>
+    <!-- ВКЛАДКА «РОЗКЛАД» -->
+    <section id="tab-schedule">
+        <div class="controls" role="tablist" aria-label="Режим розкладу">
+            <div class="mode-indicator" id="modeIndicator"></div>
+            <button class="mode-btn" id="btn-online" onclick="setMode('online')">Онлайн</button>
+            <button class="mode-btn" id="btn-offline" onclick="setMode('offline')">Очно</button>
+            <button class="mode-btn" id="btn-defense" style="display: none;" onclick="setMode('defense')">Захист</button>
+        </div>
+
+        <!-- Bento-блок: Dynamic Island + важливе оголошення -->
+        <div class="bento-block">
+            <div class="dynamic-island" id="dynamicIsland" role="button" tabindex="0" aria-expanded="false">
+                <div class="island-main">
+                    <div class="island-status" id="islandStatus">Завантаження...</div>
+                    <div class="island-timer" id="islandTimer"></div>
+                </div>
+                <div class="island-progress" aria-hidden="true">
+                    <div class="island-progress-fill" id="islandProgress"></div>
+                </div>
+                <a class="island-meet" id="islandMeetBtn" href="#" target="_blank" rel="noopener" hidden>🎥 Приєднатися до Meet</a>
+                <div class="island-details" id="islandDetails" hidden></div>
+            </div>
+
+            <div class="announcement announcement-info" id="announcementBar" hidden>
+                <span class="announcement-text" id="announcementText"></span>
+                <button class="announcement-close" id="announcementClose" aria-label="Приховати оголошення">✕</button>
+            </div>
+        </div>
+
+        <!-- Поиск и фильтр дней -->
+        <div class="schedule-toolbar">
+            <input type="search" class="schedule-search" id="scheduleSearch"
+                   placeholder="Пошук за предметом або вчителем…" aria-label="Пошук розкладу">
+            <div class="day-chips" id="dayChips" role="group" aria-label="Фільтр днів"></div>
+        </div>
+
+        <div class="schedule-grid" id="scheduleGrid"></div>
+        <div class="schedule-empty" id="scheduleEmpty" hidden>Нічого не знайдено за цим запитом.</div>
+    </section>
+
+    <!-- ВКЛАДКА «ФОРУМ» -->
+    <section id="tab-forum" hidden>
+        <div class="forum-root" id="forumRoot"></div>
+    </section>
+
+    <!-- ВКЛАДКА «ПРОФІЛЬ» -->
+    <section id="tab-profile" hidden>
+        <div class="profile-root" id="profileRoot"></div>
+    </section>
+
+    <!-- ВКЛАДКА «АДМІНКА» -->
+    <section id="tab-admin" hidden>
+        <div class="admin-panel" id="adminPanel">
+            <!-- Блок 1 — Швидке керування -->
+            <div class="admin-block" id="adminQuick">
+                <h2>⚡ Швидке керування</h2>
+                <div class="admin-block-body">
+                    <div class="quick-modes" role="group" aria-label="Примусовий режим тижня">
+                        <button class="quick-mode-btn" data-force="auto">Авто</button>
+                        <button class="quick-mode-btn" data-force="online">Онлайн</button>
+                        <button class="quick-mode-btn" data-force="offline">Очно</button>
+                    </div>
+                    <div class="quick-announcement">
+                        <label class="admin-label" for="annText">Термінове оголошення</label>
+                        <input type="text" class="admin-input" id="annText" maxlength="200" placeholder="Текст оголошення…">
+                        <div class="ann-colors" role="group" aria-label="Колір оголошення">
+                            <button class="ann-color ann-info" data-level="info" title="Звичайне (синє)"></button>
+                            <button class="ann-color ann-warning" data-level="warning" title="Важливе (оранжеве)"></button>
+                            <button class="ann-color ann-alert" data-level="alert" title="Тривога (червоне)"></button>
+                        </div>
+                        <button class="btn-solid" id="annPublish">Опублікувати</button>
+                        <button class="btn-ghost" id="annClear">Прибрати оголошення</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок 2 — Візуальний конструктор розкладу -->
+            <div class="admin-block" id="adminBuilder">
+                <h2>🗓 Конструктор розкладу</h2>
+                <div class="admin-block-body">
+                    <div class="builder-layout">
+                        <div class="builder-days" id="builderDays"></div>
+                        <div class="builder-lessons" id="builderLessons"></div>
+                    </div>
+                    <div class="builder-form" id="builderForm" hidden>
+                        <label class="admin-label">Предмет<input type="text" class="admin-input" id="bfSubject"></label>
+                        <label class="admin-label">Викладач (коротко)<input type="text" class="admin-input" id="bfTeacherShort"></label>
+                        <label class="admin-label">Викладач (повністю)<input type="text" class="admin-input" id="bfTeacherFull"></label>
+                        <label class="admin-label">Кабінет<input type="text" class="admin-input" id="bfRoom"></label>
+                        <label class="admin-label">Час<input type="text" class="admin-input" id="bfTime" placeholder="08:15 – 09:00"></label>
+                        <label class="admin-label">Посилання Meet<input type="text" class="admin-input" id="bfMeet" placeholder="https://meet.google.com/..."></label>
+                        <div class="builder-form-actions">
+                            <button class="btn-ghost" id="bfReplacement">Позначити як заміну</button>
+                            <button class="btn-solid" id="builderSave">Зберегти в GitHub (project3)</button>
+                        </div>
+                        <div class="builder-status" id="builderStatus" role="status"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок 3 — Керування класом та ролями -->
+            <div class="admin-block" id="adminRoles">
+                <h2>👥 Керування класом та ролями</h2>
+                <div class="admin-block-body" id="rolesRoot"></div>
+            </div>
+
+            <!-- Блок 4 — Модерація форуму -->
+            <div class="admin-block" id="adminModeration">
+                <h2>🛡 Модерація форуму</h2>
+                <div class="admin-block-body" id="modRoot"></div>
+            </div>
+        </div>
+    </section>
 </div>
 
 <!-- Модалка урока -->
@@ -81,7 +197,7 @@
     </div>
 </div>
 
-<!-- Админка (модальное окно) -->
+<!-- Легаси-админка (модальное окно) — id по контракту OD-1 -->
 <div class="modal-overlay" id="adminModal">
     <div class="admin-modal-content">
         <button class="close-btn" onclick="closeAdmin()" aria-label="Закрити">✕</button>
@@ -104,6 +220,9 @@
     </div>
 </div>
 
+<script src="./supabase-config.js" defer></script>
+<script src="./forum.js" defer></script>
+<script src="./admin.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>
